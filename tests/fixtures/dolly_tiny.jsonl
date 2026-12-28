@@ -1,0 +1,3 @@
+{"instruction": "What is the capital of Japan?", "context": "", "response": "Tokyo.", "category": "open_qa"}
+{"instruction": "Summarize the paragraph.", "context": "The museum opened in 1990 and closed in 2020.", "response": "The museum operated from 1990 to 2020.", "category": "summarization"}
+{"instruction": "Classify the sentiment.", "context": "I love this library.", "response": "Positive", "category": "classification"}

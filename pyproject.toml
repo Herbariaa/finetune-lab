@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "finetune-lab"
-version = "0.1.0"
+version = "0.2.0"
 description = "Small-model LoRA / QLoRA training and evaluation lab with reproducible configs and synthetic instruction data."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "Chenglin Du", email = "dclls@foxmail.com" }]
-keywords = ["lora", "qlora", "peft", "llm", "fine-tuning", "evaluation"]
+keywords = ["lora", "qlora", "peft", "llm", "fine-tuning", "evaluation", "bertscore", "llm-as-judge"]
 classifiers = [
   "Programming Language :: Python :: 3",
   "License :: OSI Approved :: MIT License",
@@ -27,6 +27,7 @@ train = [
   "accelerate>=0.33",
   "bitsandbytes>=0.43",
 ]
+eval = ["bert-score>=0.3.13"]
 dev = ["pytest>=8.0"]
 
 [project.scripts]

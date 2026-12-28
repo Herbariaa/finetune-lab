@@ -1,0 +1,28 @@
+[
+  {
+    "instruction": "  What is the capital of France?  ",
+    "input": "",
+    "output": "  Paris.  "
+  },
+  {
+    "instruction": "Translate the greeting to French.",
+    "input": "Good morning",
+    "output": "Bonjour"
+  },
+  {
+    "instruction": "Name two primary colors.",
+    "input": "",
+    "output": "Red and blue."
+  },
+  {
+    "instruction": "what is the capital of france?",
+    "input": "",
+    "output": "paris",
+    "extra_field": "dropped by the adapter"
+  },
+  {
+    "instruction": "Summarize the note.",
+    "input": "The launch moved to May.",
+    "output": "The launch was moved to May."
+  }
+]
