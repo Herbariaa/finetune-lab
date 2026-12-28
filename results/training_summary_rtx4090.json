@@ -1,0 +1,8 @@
+{
+  "model_name": "/root/autodl-tmp/qwen05b",
+  "output_dir": "outputs/qwen05b-qlora",
+  "train_examples": 13,
+  "eval_examples": 3,
+  "train_loss": 0.10015729752679665,
+  "global_step": 6
+}
