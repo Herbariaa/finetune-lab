@@ -2,7 +2,7 @@
 
 小模型 LoRA / QLoRA 微调与评测实验项目：提供可复现的配置、数据格式化、训练/评测脚本和合成指令数据，目标是在消费级 GPU（如 RTX 3070 8GB）上完成一个小模型的完整微调闭环。
 
-- 当前状态：**v0.2.0：训练/评测代码、公开数据集适配与污染检查、BERTScore / 可选 LLM-as-judge 评测与 32 项单元测试已就绪（默认 31 通过、1 项真实 BERTScore 模型集成测试默认跳过）；已在 AutoDL RTX 4090 24GB 上完成一次真实 4-bit QLoRA 训练与生成评测**，结果见 [results/eval.json](results/eval.json) 与 [results/training_summary_rtx4090.json](results/training_summary_rtx4090.json)。Issue #1 指定的是 RTX 3070，仍保持开放等待 3070 运行，不用 4090 结果代替。
+- 当前状态：**v0.2.0：训练/评测代码、公开数据集适配与污染检查、BERTScore / 可选 LLM-as-judge 评测与 32 项单元测试已就绪（默认 31 通过、1 项真实 BERTScore 模型集成测试默认跳过）；已在 AutoDL RTX 4090 24GB 上完成一次真实 4-bit QLoRA 训练与生成评测（仅流程验证），并在 RTX 3070 8GB 上完成 Issue #1 的 4-bit QLoRA 训练与评测**。结果见 [results/eval.json](results/eval.json)、[results/training_summary_rtx4090.json](results/training_summary_rtx4090.json)、[results/eval_rtx3070.json](results/eval_rtx3070.json) 与 [results/training_summary_rtx3070.json](results/training_summary_rtx3070.json)。RTX 4090 结果仅作流程验证；Issue #1 指定的 RTX 3070 此前缺失，现已补齐。
 - 默认模型：`Qwen/Qwen2.5-0.5B-Instruct`
 - 默认方法：4-bit NF4 QLoRA（`r=8, alpha=16`，7 个投影层），`max_seq_len=512`
 
@@ -177,12 +177,34 @@ python -m finetune_lab.train_qlora --config configs/qlora_qwen05b.json
 python -m finetune_lab.evaluate \
   --config configs/qlora_qwen05b.json \
   --eval-file data/sample_instructions.jsonl --limit 4 \
-  --out results/eval.json
+  --out results/eval_rtx3070.json
 ```
 
-也可以直接运行 `scripts/run_qlora_3070.sh`。完整步骤、检查清单与给 DSH 的任务说明见 [docs/RTX3070_QLORA_RUNBOOK.md](docs/RTX3070_QLORA_RUNBOOK.md)。
+也可以直接运行 `scripts/run_qlora_3070.sh`。训练后把 `outputs/qwen05b-qlora/training_summary.json` 脱敏复制为 `results/training_summary_rtx3070.json`，不要提交权重或 `outputs/`。完整步骤、检查清单与给 DSH 的任务说明见 [docs/RTX3070_QLORA_RUNBOOK.md](docs/RTX3070_QLORA_RUNBOOK.md)。
 
 > 首次运行会下载 Qwen2.5-0.5B-Instruct（约 1GB）以及 bitsandbytes 等依赖；模型权重与 `outputs/` 不提交到仓库，只提交适配器评测结果与配置。
+
+## 真实 GPU 结果（RTX 3070 8GB，Issue #1）
+
+在 RTX 3070 8GB（Ubuntu 26.04.1 LTS、驱动 595.112.07、CUDA 13.2）上实际运行了一次配置 `configs/qlora_qwen05b.json`：
+
+| 项目 | 实测值 |
+| --- | --- |
+| 环境 | Python 3.12.16、PyTorch 2.16.0+cu132、transformers 5.27.1、peft 0.22.0、bitsandbytes 0.51.0、datasets 5.2.0 |
+| 模型与量化 | Qwen/Qwen2.5-0.5B-Instruct，4-bit NF4、double quant、bfloat16 compute |
+| 数据切分 | 13 条训练 / 3 条验证（16 条合成样本，seed=42，eval_ratio=0.2） |
+| 训练 | 2 epoch，batch=1，gradient accumulation=4，共 8 个 global step，Trainer 耗时 7.478 s |
+| train_loss | 0.07898100279271603 |
+| 生成评测 | 当前主线 v0.2.0 `evaluate` 对 `data/sample_instructions.jsonl` 前 4 条生成，limit=4 |
+| Exact Match / Token F1 | 0.0 / 0.039230769230769236 |
+| 报告格式 | `schema_version: 2`，BERTScore 未计算（`bertscore: null`，`metric_sources.bertscore: "not_computed"`） |
+
+产物：
+
+- [results/eval_rtx3070.json](results/eval_rtx3070.json)：在 RTX 3070 checkpoint 上、用当前主线 v0.2.0 `evaluate` 重新生成的评测报告（旧版顶层 EM/F1 字段仅作为兼容别名保留）。
+- [results/training_summary_rtx3070.json](results/training_summary_rtx3070.json)：训练脚本实际生成的 `training_summary.json` 脱敏副本，不含权重。
+
+这次运行证明 4-bit QLoRA 训练、LoRA 保存与生成评测链路能在 8GB 消费级显卡上跑通。它**只用于验证训练/评测链路，不代表模型通用能力**：训练只有 13 条合成样本，评测前 4 条也没有严格取自验证切分，EM/Token F1 很低是预期结果。
 
 ## 真实 GPU 结果（RTX 4090 24GB，流程验证）
 
@@ -220,7 +242,7 @@ python -m finetune_lab.evaluate \
 
 ## 已知限制
 
-- 已有 RTX 4090 的真实流程验证结果；指定的 RTX 3070 8GB 结果仍待运行。没有 GPU 的机器只能跑测试与 dry-run。
+- 已有 RTX 4090 的真实流程验证结果与 RTX 3070 8GB（Issue #1）结果；没有 GPU 的机器只能跑测试与 dry-run。
 - 16 条合成样本太少，只能验证训练链路，不能得出模型效果结论。
 - 仅支持单卡训练；未实现多轮对话模板。
 - 数据适配仅支持 Alpaca / Dolly 两种格式的本地文件；污染检查为归一化精确匹配 + 字符 n-gram Jaccard 近重复，不做语义相似度/嵌入检索，全量比较 O(N×M)，大训练集需抽样或分批。

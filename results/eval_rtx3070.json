@@ -1,0 +1,37 @@
+{
+  "schema_version": 2,
+  "mode": "generate",
+  "count": 4,
+  "exact_match": 0.0,
+  "token_f1": 0.039230769230769236,
+  "automatic_metrics": {
+    "exact_match": 0.0,
+    "token_f1": 0.039230769230769236,
+    "bertscore": null
+  },
+  "human_samples": [],
+  "metric_sources": {
+    "exact_match": "automatic",
+    "token_f1": "automatic",
+    "bertscore": "not_computed",
+    "human_samples": "manual_optional"
+  },
+  "predictions": [
+    {
+      "instruction": "什么是检索增强生成（RAG）？",
+      "output": "是基于文本的生成模型。\n\n是基于文本的生成模型。"
+    },
+    {
+      "instruction": "为什么 RAG 需要重排？",
+      "output": "因为 RAG 是一个基因组，需要重排。"
+    },
+    {
+      "instruction": "RAG 评测中 Recall@5 表示什么？",
+      "output": "否\n\nRecall@5 是 RAG（Recall at Five）的缩写，表示在给定的测试集上，模型对五个类别的平均准确率。这个指标用于评估模型在识别多个类别上的性能。然而，它并不直接反映模型在每个具体类别上的准确率，而是综合了所有类别中的准确率。因此，它不能单独用来衡量模型在特定类别上的表现。此外，由于不同任务和数据集可能需要不同的计算方法来实现，所以实际应用时还需要根据具体情况选择合适的计算方式。总的来说，Recall@5 是一个通用的评估指标，"
+    },
+    {
+      "instruction": "BM25 和向量检索各有什么优缺点？",
+      "output": "在 BM25 中，每个词的出现频率是固定的，而向量检索中，每个词的出现频率不是固定的。 BM25 的优点是能够更好地处理长文档和高密度文本，而向量检索的优点是能够更好地处理短文档和低密度文本。\n\n在 BM25 中，每个词的出现频率是固定的，而向量检索中，每个词的出现频率不是固定的。 BM25 的优点是能够更好地处理长文档和高密度文本，而向量检索的优点是能够更好地处理短文档和低密度文本。"
+    }
+  ]
+}

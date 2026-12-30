@@ -1,0 +1,8 @@
+{
+  "model_name": "Qwen/Qwen2.5-0.5B-Instruct",
+  "output_dir": "outputs/qwen05b-qlora",
+  "train_examples": 13,
+  "eval_examples": 3,
+  "train_loss": 0.07898100279271603,
+  "global_step": 8
+}
